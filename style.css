@@ -1,4 +1,3 @@
-
 * {
     margin: 0;
     padding: 0;
@@ -7,31 +6,32 @@
 
 body {
     font-family: Arial, sans-serif;
-    background-color: #f1f5f9;
-    color: #1e293b;
+    background-color: #f4f6f9;
+    color: #222;
     padding: 30px 15px;
 }
 
 .container {
-    max-width: 950px;
+    max-width: 1100px;
     margin: 0 auto;
 }
 
 header {
+    text-align: center;
     margin-bottom: 30px;
 }
 
 header h1 {
-    font-size: 32px;
     margin-bottom: 8px;
+    color: #222;
 }
 
 header p {
-    color: #64748b;
+    color: #777;
 }
 
+/* Summary cards */
 
-/* Kartice sa ukupnim finansijskim podacima */
 .summary {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -39,30 +39,36 @@ header p {
     margin-bottom: 25px;
 }
 
-.summary-card {
+.summary-card,
+.monthly-card {
     background-color: white;
     padding: 22px;
-    border-radius: 12px;
+    border-radius: 10px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-.summary-card h2 {
-    font-size: 15px;
-    color: #64748b;
+.summary-card h3,
+.monthly-card h3 {
+    color: #777;
+    font-size: 14px;
     margin-bottom: 12px;
 }
 
-.summary-card p {
-    font-size: 24px;
+.summary-card p,
+.monthly-card p {
+    font-size: 23px;
     font-weight: bold;
 }
 
+/* Monthly Overview */
 
-/* Mjesecni pregled */
-.monthly-section {
+.monthly-section,
+.category-section,
+.form-section,
+.transactions-section {
     background-color: white;
     padding: 25px;
-    border-radius: 12px;
+    border-radius: 10px;
     margin-bottom: 25px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
@@ -75,233 +81,266 @@ header p {
     margin-bottom: 20px;
 }
 
-.monthly-header h2 {
-    font-size: 22px;
-}
-
 .monthly-header input {
-    max-width: 180px;
+    padding: 9px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
 }
 
 .monthly-summary {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 15px;
-    margin-bottom: 30px;
+    margin-bottom: 25px;
 }
 
-.monthly-card {
-    background-color: #f8fafc;
-    padding: 18px;
-    border-radius: 10px;
-}
-
-.monthly-card h3 {
-    font-size: 14px;
-    color: #64748b;
-    margin-bottom: 12px;
-}
-
-.monthly-card p {
-    font-size: 22px;
-    font-weight: bold;
-}
-
-#monthlyIncome {
-    color: #16a34a;
-}
-
-#monthlyExpenses {
-    color: #dc2626;
-}
-
-
-/* Grafikon prihoda i rashoda */
-.chart-section h3 {
-    font-size: 17px;
-    margin-bottom: 20px;
-}
-
-.chart-item {
-    margin-bottom: 20px;
+.chart-section {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
 }
 
 .chart-label {
     display: flex;
     justify-content: space-between;
-    font-size: 14px;
     margin-bottom: 8px;
+    font-size: 14px;
 }
 
 .chart-background {
-    width: 100%;
-    height: 14px;
-    background-color: #e2e8f0;
+    height: 12px;
+    background-color: #eee;
     border-radius: 10px;
     overflow: hidden;
 }
 
 .chart-bar {
     height: 100%;
-    width: 0%;
+    width: 0;
     border-radius: 10px;
     transition: width 0.3s ease;
 }
 
 .income-bar {
-    background-color: #16a34a;
+    background-color: #22a06b;
 }
 
 .expenses-bar {
-    background-color: #dc2626;
+    background-color: #e05252;
 }
 
+/* Category Breakdown */
 
-/* Izgled glavnih sekcija */
-.form-section,
-.transactions-section {
-    background-color: white;
-    padding: 25px;
-    border-radius: 12px;
+.category-section h2 {
+    margin-bottom: 8px;
+}
+
+.section-description {
+    color: #777;
+    font-size: 14px;
     margin-bottom: 25px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
+
+.category-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.category-item {
+    width: 100%;
+}
+
+.category-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 9px;
+}
+
+.category-name {
+    font-weight: bold;
+}
+
+.category-amount {
+    font-weight: bold;
+}
+
+.category-percentage {
+    color: #777;
+    font-size: 13px;
+    margin-top: 4px;
+}
+
+.category-bar-background {
+    width: 100%;
+    height: 12px;
+    background-color: #eee;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.category-bar {
+    height: 100%;
+    background-color: #4776e6;
+    border-radius: 10px;
+    transition: width 0.3s ease;
+}
+
+.empty-message {
+    color: #888;
+    text-align: center;
+    padding: 20px 0;
+}
+
+/* Form */
 
 .form-section h2,
 .transactions-section h2 {
     margin-bottom: 20px;
 }
 
-
-/* Polja za unos transakcije */
-.form-fields {
+#transactionForm {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
+    gap: 15px;
 }
 
-input,
-select {
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.form-group label {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.form-group input,
+.form-group select,
+.filters input,
+.filters select {
     width: 100%;
-    padding: 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 7px;
+    padding: 11px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
     font-size: 14px;
     background-color: white;
 }
 
-input:focus,
-select:focus {
-    outline: none;
-    border-color: #2563eb;
+.form-buttons {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 10px;
 }
 
-
-/* Dugmad */
 button {
-    padding: 11px 16px;
     border: none;
-    border-radius: 7px;
-    background-color: #2563eb;
+    padding: 11px 16px;
+    border-radius: 6px;
+    background-color: #4776e6;
     color: white;
-    cursor: pointer;
     font-size: 14px;
-    transition: opacity 0.2s;
+    cursor: pointer;
+    transition: background-color 0.2s;
 }
 
 button:hover {
-    opacity: 0.85;
-}
-
-#addButton,
-#cancelEditButton {
-    grid-column: span 2;
+    background-color: #345fc4;
 }
 
 #cancelEditButton {
-    background-color: #64748b;
+    background-color: #777;
 }
 
+#cancelEditButton:hover {
+    background-color: #555;
+}
 
-/* Pretraga, kategorije i sortiranje */
+/* Transactions */
+
 .filters {
     display: grid;
     grid-template-columns: 2fr 1fr 1fr;
-    gap: 12px;
+    gap: 10px;
     margin-bottom: 20px;
 }
 
-
-/* Lista transakcija */
-#transactionList {
-    list-style: none;
-}
-
-#transactionList li {
+.transaction-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
-    padding: 15px 0;
-    border-bottom: 1px solid #e2e8f0;
+    gap: 15px;
+    padding: 16px 0;
+    border-bottom: 1px solid #eee;
 }
 
-.transaction-info {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    overflow-wrap: anywhere;
+.transaction-info h3 {
+    font-size: 16px;
+    margin-bottom: 5px;
 }
 
-.transaction-details {
-    color: #64748b;
+.transaction-info p {
+    color: #777;
     font-size: 13px;
+    margin-top: 4px;
 }
 
-
-/* Dugmad pored svake transakcije */
-.transaction-buttons {
+.transaction-right {
     display: flex;
-    gap: 7px;
-    flex-shrink: 0;
+    align-items: center;
+    gap: 12px;
 }
 
-.edit-button {
-    background-color: #64748b;
+.transaction-amount {
+    font-weight: bold;
+    white-space: nowrap;
 }
 
-.delete-button {
-    background-color: #dc2626;
-}
-
-
-/* Boje za prihode i rashode */
 .income-text {
-    color: #16a34a;
+    color: #22a06b;
 }
 
 .expense-text {
-    color: #dc2626;
+    color: #e05252;
+}
+
+.transaction-buttons {
+    display: flex;
+    gap: 6px;
+}
+
+.edit-button {
+    background-color: #e0a12d;
+}
+
+.edit-button:hover {
+    background-color: #c78b20;
+}
+
+.delete-button {
+    background-color: #e05252;
+}
+
+.delete-button:hover {
+    background-color: #c83d3d;
 }
 
 .clear-button {
-    background-color: #dc2626;
+    background-color: #e05252;
     margin-top: 20px;
 }
 
-
-/* Poruka kada nema transakcija */
-#transactionList:empty::after {
-    content: "No transactions found.";
-    display: block;
-    color: #94a3b8;
-    padding: 20px 0;
+.clear-button:hover {
+    background-color: #c83d3d;
 }
 
+/* Responsive design */
 
-/* Prilagodjavanje za manje ekrane */
-@media (max-width: 700px) {
-
+@media (max-width: 750px) {
     .summary {
         grid-template-columns: repeat(2, 1fr);
     }
@@ -310,31 +349,21 @@ button:hover {
         grid-template-columns: 1fr;
     }
 
-    .form-fields {
+    .filters {
         grid-template-columns: 1fr;
     }
-
-    #addButton,
-    #cancelEditButton {
-        grid-column: span 1;
-    }
-
-    .filters {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .filters input {
-        grid-column: span 2;
-    }
-
 }
 
+@media (max-width: 500px) {
+    body {
+        padding: 15px 10px;
+    }
 
-/* Izgled na telefonima */
-@media (max-width: 450px) {
-
-    .summary {
-        grid-template-columns: 1fr;
+    .monthly-section,
+    .category-section,
+    .form-section,
+    .transactions-section {
+        padding: 18px;
     }
 
     .monthly-header {
@@ -342,21 +371,22 @@ button:hover {
         flex-direction: column;
     }
 
-    .monthly-header input {
-        max-width: 100%;
-    }
-
-    .filters {
+    #transactionForm {
         grid-template-columns: 1fr;
     }
 
-    .filters input {
-        grid-column: span 1;
+    .form-buttons {
+        flex-direction: column;
     }
 
-    #transactionList li {
+    .transaction-item {
         align-items: flex-start;
         flex-direction: column;
     }
 
+    .transaction-right {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+    }
 }
