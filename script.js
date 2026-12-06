@@ -1,7 +1,12 @@
+
 // Ucitavanje sacuvanih transakcija
 let transactions = JSON.parse(localStorage.getItem("transactions")) || [];
 
+// Ucitavanje budzeta za svaki mjesec
+let monthlyBudgets = JSON.parse(localStorage.getItem("monthlyBudgets")) || {};
+
 let editingTransaction = null;
+
 
 // Elementi iz HTML-a
 const balanceElement = document.getElementById("balance");
@@ -26,6 +31,7 @@ const filterCategory = document.getElementById("filterCategory");
 const sortTransactions = document.getElementById("sortTransactions");
 const clearButton = document.getElementById("clearButton");
 
+
 // Elementi za Monthly Overview
 const monthPicker = document.getElementById("monthPicker");
 
@@ -39,8 +45,23 @@ const expensesChartValue = document.getElementById("expensesChartValue");
 const incomeBar = document.getElementById("incomeBar");
 const expensesBar = document.getElementById("expensesBar");
 
-// Element za Category Breakdown
+
+// Elementi za Category Breakdown
 const categoryBreakdown = document.getElementById("categoryBreakdown");
+
+
+// Elementi za Monthly Budget
+const budgetForm = document.getElementById("budgetForm");
+const budgetInput = document.getElementById("budgetInput");
+
+const budgetTotalElement = document.getElementById("budgetTotal");
+const budgetSpentElement = document.getElementById("budgetSpent");
+const budgetRemainingElement = document.getElementById("budgetRemaining");
+
+const budgetProgressText = document.getElementById("budgetProgressText");
+const budgetProgressAmount = document.getElementById("budgetProgressAmount");
+const budgetProgressBar = document.getElementById("budgetProgressBar");
+const budgetMessage = document.getElementById("budgetMessage");
 
 
 // Formatiranje novca
@@ -52,6 +73,7 @@ function formatMoney(amount) {
 // Postavljanje danasnjeg datuma
 function setCurrentDate() {
     const today = new Date();
+
     const year = today.getFullYear();
     const month = String(today.getMonth() + 1).padStart(2, "0");
     const day = String(today.getDate()).padStart(2, "0");
@@ -71,13 +93,19 @@ function setCurrentMonth() {
 }
 
 
-// Cuvanje transakcija u localStorage
+// Cuvanje transakcija
 function saveTransactions() {
     localStorage.setItem("transactions", JSON.stringify(transactions));
 }
 
 
-// Resetovanje forme nakon dodavanja ili izmjene
+// Cuvanje budzeta
+function saveBudgets() {
+    localStorage.setItem("monthlyBudgets", JSON.stringify(monthlyBudgets));
+}
+
+
+// Resetovanje forme
 function resetForm() {
     transactionForm.reset();
 
@@ -164,6 +192,7 @@ function renderTransactions() {
     // Ako nema transakcija
     if (filteredTransactions.length === 0) {
         const message = document.createElement("p");
+
         message.className = "empty-message";
         message.textContent = "No transactions found.";
 
@@ -237,7 +266,7 @@ function renderTransactions() {
 }
 
 
-// Dodavanje ili cuvanje izmijenjene transakcije
+// Dodavanje ili izmjena transakcije
 transactionForm.addEventListener("submit", function(event) {
     event.preventDefault();
 
@@ -349,14 +378,12 @@ clearButton.addEventListener("click", function() {
 
 // Pretraga, filter i sortiranje
 searchInput.addEventListener("input", renderTransactions);
-
 filterCategory.addEventListener("change", renderTransactions);
-
 sortTransactions.addEventListener("change", renderTransactions);
 
 
-// Monthly Overview
-function updateMonthlyOverview() {
+// Racunanje mjesecnih prihoda i rashoda
+function getMonthlyTotals() {
     const selectedMonth = monthPicker.value;
 
     let monthlyIncome = 0;
@@ -372,6 +399,19 @@ function updateMonthlyOverview() {
         }
     }
 
+    return {
+        income: monthlyIncome,
+        expenses: monthlyExpenses
+    };
+}
+
+
+// Monthly Overview
+function updateMonthlyOverview() {
+    const totals = getMonthlyTotals();
+
+    const monthlyIncome = totals.income;
+    const monthlyExpenses = totals.expenses;
     const monthlyBalance = monthlyIncome - monthlyExpenses;
 
     monthlyIncomeElement.textContent = formatMoney(monthlyIncome);
@@ -398,15 +438,11 @@ function updateMonthlyOverview() {
 function updateCategoryBreakdown() {
     const selectedMonth = monthPicker.value;
 
-    // Objekat u kojem cuvamo ukupne rashode po kategorijama
     let categoryTotals = {};
-
     let totalExpenses = 0;
 
     // Prolazimo kroz sve transakcije
     for (let transaction of transactions) {
-
-        // Uzimamo samo rashode iz izabranog mjeseca
         if (
             transaction.date.startsWith(selectedMonth) &&
             transaction.type === "expense"
@@ -414,22 +450,18 @@ function updateCategoryBreakdown() {
             const category = transaction.category;
             const amount = Number(transaction.amount);
 
-            // Ako kategorija jos ne postoji, pocinje od nule
             if (categoryTotals[category] === undefined) {
                 categoryTotals[category] = 0;
             }
 
-            // Dodajemo iznos u odgovarajucu kategoriju
             categoryTotals[category] += amount;
-
             totalExpenses += amount;
         }
     }
 
-    // Brisemo prethodni prikaz
     categoryBreakdown.innerHTML = "";
 
-    // Ako nema rashoda u izabranom mjesecu
+    // Ako nema rashoda
     if (totalExpenses === 0) {
         const message = document.createElement("p");
 
@@ -440,20 +472,18 @@ function updateCategoryBreakdown() {
         return;
     }
 
-    // Pretvaramo kategorije u niz radi sortiranja
+    // Sortiranje kategorija od najvece potrosnje
     let categories = Object.entries(categoryTotals);
 
-    // Sortiramo kategorije od najvece potrosnje ka najmanjoj
     categories.sort(function(a, b) {
         return b[1] - a[1];
     });
 
-    // Prikaz svake kategorije
+    // Prikaz kategorija
     for (let category of categories) {
         const categoryName = category[0];
         const categoryAmount = category[1];
 
-        // Racunamo procenat potrosnje
         const percentage = (categoryAmount / totalExpenses) * 100;
 
         const categoryItem = document.createElement("div");
@@ -482,11 +512,9 @@ function updateCategoryBreakdown() {
         categoryInfo.appendChild(categoryLeft);
         categoryInfo.appendChild(amount);
 
-        // Pozadina grafikona
         const barBackground = document.createElement("div");
         barBackground.className = "category-bar-background";
 
-        // Traka koja pokazuje procenat potrosnje
         const bar = document.createElement("div");
         bar.className = "category-bar";
         bar.style.width = percentage + "%";
@@ -501,19 +529,125 @@ function updateCategoryBreakdown() {
 }
 
 
+// Monthly Budget
+function updateBudget() {
+    const selectedMonth = monthPicker.value;
+
+    // Uzimamo budzet za izabrani mjesec
+    const budget = Number(monthlyBudgets[selectedMonth]) || 0;
+
+    // Uzimamo ukupne rashode za taj mjesec
+    const totals = getMonthlyTotals();
+    const spent = totals.expenses;
+
+    const remaining = budget - spent;
+
+    budgetTotalElement.textContent = formatMoney(budget);
+    budgetSpentElement.textContent = formatMoney(spent);
+
+    budgetProgressBar.classList.remove("warning", "over-budget");
+    budgetMessage.className = "budget-message";
+
+    // Ako budzet nije postavljen
+    if (budget === 0) {
+        budgetRemainingElement.textContent = formatMoney(0);
+
+        budgetProgressText.textContent = "0% used";
+        budgetProgressAmount.textContent = formatMoney(spent) + " / €0.00";
+
+        budgetProgressBar.style.width = "0%";
+
+        budgetMessage.textContent =
+            "Set a monthly budget to start tracking your spending.";
+
+        return;
+    }
+
+    // Racunanje procenta potrosenog budzeta
+    const percentage = (spent / budget) * 100;
+
+    // Progress bar ne moze biti siri od 100%
+    const progressWidth = Math.min(percentage, 100);
+
+    budgetProgressBar.style.width = progressWidth + "%";
+
+    budgetProgressText.textContent = percentage.toFixed(1) + "% used";
+
+    budgetProgressAmount.textContent =
+        formatMoney(spent) + " / " + formatMoney(budget);
+
+    // Ako je budzet prekoracen
+    if (remaining < 0) {
+        budgetRemainingElement.textContent =
+            "-" + formatMoney(Math.abs(remaining));
+
+        budgetProgressBar.classList.add("over-budget");
+
+        budgetMessage.classList.add("danger");
+
+        budgetMessage.textContent =
+            "Warning! You have exceeded your monthly budget by " +
+            formatMoney(Math.abs(remaining)) + ".";
+
+    } else if (percentage >= 80) {
+        // Upozorenje kada je potroseno 80% ili vise
+        budgetRemainingElement.textContent = formatMoney(remaining);
+
+        budgetProgressBar.classList.add("warning");
+
+        budgetMessage.classList.add("warning");
+
+        budgetMessage.textContent =
+            "Careful! You have used " + percentage.toFixed(1) +
+            "% of your budget.";
+
+    } else {
+        // Sve je u redu
+        budgetRemainingElement.textContent = formatMoney(remaining);
+
+        budgetMessage.classList.add("success");
+
+        budgetMessage.textContent =
+            "You are within your monthly budget. Keep it up!";
+    }
+}
+
+
+// Postavljanje i cuvanje budzeta
+budgetForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const budget = Number(budgetInput.value);
+    const selectedMonth = monthPicker.value;
+
+    if (budget <= 0 || selectedMonth === "") {
+        return;
+    }
+
+    // Budzet se cuva pod izabranim mjesecom
+    monthlyBudgets[selectedMonth] = budget;
+
+    saveBudgets();
+
+    budgetInput.value = "";
+
+    updateBudget();
+});
+
+
 // Azuriranje svih djelova aplikacije
 function updateAll() {
     updateSummary();
     updateMonthlyOverview();
     updateCategoryBreakdown();
+    updateBudget();
     renderTransactions();
 }
 
 
 // Promjena mjeseca
 monthPicker.addEventListener("change", function() {
-    updateMonthlyOverview();
-    updateCategoryBreakdown();
+    updateAll();
 });
 
 
