@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -94,6 +95,68 @@
             <div id="categoryBreakdown" class="category-breakdown">
                 <p class="empty-message">No expenses for this month yet.</p>
             </div>
+        </section>
+
+        <!-- Monthly Budget -->
+        <section class="budget-section">
+            <div class="budget-header">
+                <div>
+                    <h2>Monthly Budget</h2>
+                    <p class="section-description">
+                        Set a spending limit for the selected month.
+                    </p>
+                </div>
+            </div>
+
+            <form id="budgetForm" class="budget-form">
+                <div class="form-group">
+                    <label for="budgetInput">Monthly Budget (€)</label>
+                    <input
+                        type="number"
+                        id="budgetInput"
+                        min="0.01"
+                        step="0.01"
+                        placeholder="Enter your budget"
+                        required
+                    >
+                </div>
+
+                <button type="submit" id="budgetButton">
+                    Save Budget
+                </button>
+            </form>
+
+            <div class="budget-details">
+                <div class="budget-card">
+                    <h3>Monthly Budget</h3>
+                    <p id="budgetTotal">€0.00</p>
+                </div>
+
+                <div class="budget-card">
+                    <h3>Spent</h3>
+                    <p id="budgetSpent">€0.00</p>
+                </div>
+
+                <div class="budget-card">
+                    <h3>Remaining</h3>
+                    <p id="budgetRemaining">€0.00</p>
+                </div>
+            </div>
+
+            <div class="budget-progress-section">
+                <div class="budget-progress-label">
+                    <span id="budgetProgressText">0% used</span>
+                    <span id="budgetProgressAmount">€0.00 / €0.00</span>
+                </div>
+
+                <div class="budget-progress-background">
+                    <div id="budgetProgressBar" class="budget-progress-bar"></div>
+                </div>
+            </div>
+
+            <p id="budgetMessage" class="budget-message">
+                Set a monthly budget to start tracking your spending.
+            </p>
         </section>
 
         <!-- Dodavanje i izmjena transakcija -->
