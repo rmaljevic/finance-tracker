@@ -10,180 +10,117 @@
 <body>
 
     <div class="container">
-        <header>
-            <h1>Personal Finance Tracker</h1>
-            <p>Manage your income and expenses</p>
+
+        <header class="header">
+            <div>
+                <p class="eyebrow">PERSONAL FINANCE</p>
+                <h1>Finance Tracker</h1>
+                <p class="subtitle">Manage your money. Understand your spending.</p>
+            </div>
+            <div class="header-date" id="todayDate"></div>
         </header>
 
-        <!-- Ukupno stanje -->
-        <section class="summary">
-            <div class="summary-card">
-                <h3>Balance</h3>
-                <p id="balance">€0.00</p>
+        <!-- GLAVNE STATISTIKE -->
+        <section class="summary-grid">
+            <div class="summary-card balance-card">
+                <p>Total Balance</p>
+                <h2 id="balance">€0.00</h2>
+                <span>Your current balance</span>
             </div>
 
             <div class="summary-card">
-                <h3>Total Income</h3>
-                <p id="totalIncome">€0.00</p>
+                <p>Total Income</p>
+                <h2 class="income-text" id="totalIncome">€0.00</h2>
+                <span>All recorded income</span>
             </div>
 
             <div class="summary-card">
-                <h3>Total Expenses</h3>
-                <p id="totalExpenses">€0.00</p>
+                <p>Total Expenses</p>
+                <h2 class="expense-text" id="totalExpenses">€0.00</h2>
+                <span>All recorded expenses</span>
             </div>
 
             <div class="summary-card">
-                <h3>Transactions</h3>
-                <p id="transactionCount">0</p>
+                <p>Transactions</p>
+                <h2 id="transactionCount">0</h2>
+                <span>Total transactions</span>
             </div>
         </section>
 
-        <!-- Monthly Overview -->
-        <section class="monthly-section">
-            <div class="monthly-header">
-                <h2>Monthly Overview</h2>
-                <input type="month" id="monthPicker">
-            </div>
-
-            <div class="monthly-summary">
-                <div class="monthly-card">
-                    <h3>Income</h3>
-                    <p id="monthlyIncome">€0.00</p>
-                </div>
-
-                <div class="monthly-card">
-                    <h3>Expenses</h3>
-                    <p id="monthlyExpenses">€0.00</p>
-                </div>
-
-                <div class="monthly-card">
-                    <h3>Balance</h3>
-                    <p id="monthlyBalance">€0.00</p>
-                </div>
-            </div>
-
-            <div class="chart-section">
-                <div class="chart-item">
-                    <div class="chart-label">
-                        <span>Income</span>
-                        <span id="incomeChartValue">€0.00</span>
-                    </div>
-                    <div class="chart-background">
-                        <div id="incomeBar" class="chart-bar income-bar"></div>
-                    </div>
-                </div>
-
-                <div class="chart-item">
-                    <div class="chart-label">
-                        <span>Expenses</span>
-                        <span id="expensesChartValue">€0.00</span>
-                    </div>
-                    <div class="chart-background">
-                        <div id="expensesBar" class="chart-bar expenses-bar"></div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Category Breakdown -->
-        <section class="category-section">
-            <h2>Expenses by Category</h2>
-            <p class="section-description">
-                See where your money goes this month.
-            </p>
-
-            <div id="categoryBreakdown" class="category-breakdown">
-                <p class="empty-message">No expenses for this month yet.</p>
-            </div>
-        </section>
-
-        <!-- Monthly Budget -->
-        <section class="budget-section">
-            <div class="budget-header">
+        <!-- DODATNA STATISTIKA -->
+        <section class="section">
+            <div class="section-heading">
                 <div>
-                    <h2>Monthly Budget</h2>
-                    <p class="section-description">
-                        Set a spending limit for the selected month.
-                    </p>
+                    <p class="eyebrow">YOUR FINANCIAL INSIGHTS</p>
+                    <h2>Dashboard Statistics</h2>
                 </div>
             </div>
 
-            <form id="budgetForm" class="budget-form">
-                <div class="form-group">
-                    <label for="budgetInput">Monthly Budget (€)</label>
-                    <input
-                        type="number"
-                        id="budgetInput"
-                        min="0.01"
-                        step="0.01"
-                        placeholder="Enter your budget"
-                        required
-                    >
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <p>Average Monthly Spending</p>
+                    <h3 id="averageMonthlySpending">€0.00</h3>
+                    <span>Based on months with expenses</span>
                 </div>
 
-                <button type="submit" id="budgetButton">
-                    Save Budget
-                </button>
-            </form>
-
-            <div class="budget-details">
-                <div class="budget-card">
-                    <h3>Monthly Budget</h3>
-                    <p id="budgetTotal">€0.00</p>
+                <div class="stat-card">
+                    <p>Average Expense</p>
+                    <h3 id="averageExpense">€0.00</h3>
+                    <span>Per expense transaction</span>
                 </div>
 
-                <div class="budget-card">
-                    <h3>Spent</h3>
-                    <p id="budgetSpent">€0.00</p>
+                <div class="stat-card">
+                    <p>Savings Rate</p>
+                    <h3 id="savingsRate">0%</h3>
+                    <span>Income minus expenses</span>
                 </div>
 
-                <div class="budget-card">
-                    <h3>Remaining</h3>
-                    <p id="budgetRemaining">€0.00</p>
+                <div class="stat-card">
+                    <p>Highest Expense</p>
+                    <h3 id="highestExpense">€0.00</h3>
+                    <span id="highestExpenseName">No expenses yet</span>
                 </div>
             </div>
 
-            <div class="budget-progress-section">
-                <div class="budget-progress-label">
-                    <span id="budgetProgressText">0% used</span>
-                    <span id="budgetProgressAmount">€0.00 / €0.00</span>
+            <div class="month-comparison-grid">
+                <div class="month-card best-month">
+                    <div class="month-card-icon">↗</div>
+                    <div>
+                        <p>Best Month</p>
+                        <h3 id="bestMonth">No data yet</h3>
+                        <span id="bestMonthAmount">€0.00 spent</span>
+                    </div>
                 </div>
 
-                <div class="budget-progress-background">
-                    <div id="budgetProgressBar" class="budget-progress-bar"></div>
+                <div class="month-card worst-month">
+                    <div class="month-card-icon">↘</div>
+                    <div>
+                        <p>Worst Month</p>
+                        <h3 id="worstMonth">No data yet</h3>
+                        <span id="worstMonthAmount">€0.00 spent</span>
+                    </div>
                 </div>
             </div>
-
-            <p id="budgetMessage" class="budget-message">
-                Set a monthly budget to start tracking your spending.
-            </p>
         </section>
 
-        <!-- Dodavanje i izmjena transakcija -->
-        <section class="form-section">
-            <h2 id="formTitle">Add Transaction</h2>
+        <!-- DODAVANJE TRANSAKCIJE -->
+        <section class="section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">MONEY MANAGEMENT</p>
+                    <h2 id="formTitle">Add Transaction</h2>
+                </div>
+            </div>
 
-            <form id="transactionForm">
+            <form id="transactionForm" class="transaction-form">
                 <div class="form-group">
                     <label for="description">Description</label>
-                    <input
-                        type="text"
-                        id="description"
-                        placeholder="Enter description"
-                        required
-                    >
+                    <input type="text" id="description" placeholder="e.g. Groceries" required>
                 </div>
 
                 <div class="form-group">
                     <label for="amount">Amount (€)</label>
-                    <input
-                        type="number"
-                        id="amount"
-                        placeholder="Enter amount"
-                        min="0.01"
-                        step="0.01"
-                        required
-                    >
+                    <input type="number" id="amount" placeholder="0.00" min="0.01" step="0.01" required>
                 </div>
 
                 <div class="form-group">
@@ -193,7 +130,7 @@
 
                 <div class="form-group">
                     <label for="type">Type</label>
-                    <select id="type">
+                    <select id="type" required>
                         <option value="income">Income</option>
                         <option value="expense">Expense</option>
                     </select>
@@ -201,7 +138,7 @@
 
                 <div class="form-group">
                     <label for="category">Category</label>
-                    <select id="category">
+                    <select id="category" required>
                         <option value="Food">Food</option>
                         <option value="Transport">Transport</option>
                         <option value="Shopping">Shopping</option>
@@ -211,25 +148,141 @@
                     </select>
                 </div>
 
-                <div class="form-buttons">
-                    <button type="submit" id="addButton">Add Transaction</button>
-                    <button type="button" id="cancelEditButton" hidden>
-                        Cancel Edit
-                    </button>
+                <div class="form-actions">
+                    <button type="submit" id="submitButton" class="primary-button">Add Transaction</button>
+                    <button type="button" id="cancelEditButton" class="secondary-button hidden">Cancel Edit</button>
                 </div>
             </form>
         </section>
 
-        <!-- Lista transakcija -->
-        <section class="transactions-section">
-            <h2>Transactions</h2>
+        <!-- MONTHLY OVERVIEW -->
+        <section class="section">
+            <div class="section-heading month-heading">
+                <div>
+                    <p class="eyebrow">MONTHLY REPORT</p>
+                    <h2>Monthly Overview</h2>
+                </div>
+
+                <input type="month" id="monthPicker">
+            </div>
+
+            <div class="monthly-grid">
+                <div class="monthly-card">
+                    <p>Monthly Income</p>
+                    <h3 class="income-text" id="monthlyIncome">€0.00</h3>
+                </div>
+
+                <div class="monthly-card">
+                    <p>Monthly Expenses</p>
+                    <h3 class="expense-text" id="monthlyExpenses">€0.00</h3>
+                </div>
+
+                <div class="monthly-card">
+                    <p>Monthly Balance</p>
+                    <h3 id="monthlyBalance">€0.00</h3>
+                </div>
+            </div>
+
+            <div class="comparison-card">
+                <h3>Income vs Expenses</h3>
+
+                <div class="bar-row">
+                    <div class="bar-label">
+                        <span>Income</span>
+                        <span id="incomeBarAmount">€0.00</span>
+                    </div>
+                    <div class="bar-background">
+                        <div id="incomeBar" class="bar income-bar"></div>
+                    </div>
+                </div>
+
+                <div class="bar-row">
+                    <div class="bar-label">
+                        <span>Expenses</span>
+                        <span id="expenseBarAmount">€0.00</span>
+                    </div>
+                    <div class="bar-background">
+                        <div id="expenseBar" class="bar expense-bar"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CATEGORY BREAKDOWN -->
+        <section class="section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">SPENDING ANALYSIS</p>
+                    <h2>Category Breakdown</h2>
+                </div>
+            </div>
+
+            <div id="categoryBreakdown" class="category-breakdown">
+                <p class="empty-message">No expenses for this month.</p>
+            </div>
+        </section>
+
+        <!-- MONTHLY BUDGET -->
+        <section class="section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">BUDGET MANAGEMENT</p>
+                    <h2>Monthly Budget</h2>
+                </div>
+            </div>
+
+            <form id="budgetForm" class="budget-form">
+                <div class="form-group">
+                    <label for="budgetInput">Set budget (€)</label>
+                    <input type="number" id="budgetInput" min="0.01" step="0.01" placeholder="Enter monthly budget" required>
+                </div>
+                <button type="submit" class="primary-button" id="budgetButton">Save Budget</button>
+            </form>
+
+            <div class="budget-details">
+                <div class="budget-card">
+                    <p>Monthly Budget</p>
+                    <h3 id="budgetTotal">€0.00</h3>
+                </div>
+
+                <div class="budget-card">
+                    <p>Amount Spent</p>
+                    <h3 id="budgetSpent">€0.00</h3>
+                </div>
+
+                <div class="budget-card">
+                    <p>Remaining Budget</p>
+                    <h3 id="budgetRemaining">€0.00</h3>
+                </div>
+            </div>
+
+            <div class="budget-progress-section">
+                <div class="budget-progress-label">
+                    <span id="budgetProgressText">Set a budget to track your spending</span>
+                    <span id="budgetProgressAmount">0%</span>
+                </div>
+
+                <div class="budget-progress-background">
+                    <div id="budgetProgressBar" class="budget-progress-bar"></div>
+                </div>
+
+                <p id="budgetMessage" class="budget-message"></p>
+            </div>
+        </section>
+
+        <!-- TRANSACTIONS -->
+        <section class="section">
+            <div class="section-heading transactions-heading">
+                <div>
+                    <p class="eyebrow">TRANSACTION HISTORY</p>
+                    <h2>All Transactions</h2>
+                </div>
+
+                <button id="exportButton" class="secondary-button">↓ Export CSV</button>
+            </div>
 
             <div class="filters">
-                <input
-                    type="text"
-                    id="searchInput"
-                    placeholder="Search transactions..."
-                >
+                <input type="text" id="searchInput" placeholder="Search transactions...">
 
                 <select id="filterCategory">
                     <option value="all">All Categories</option>
@@ -241,7 +294,7 @@
                     <option value="Other">Other</option>
                 </select>
 
-                <select id="sortTransactions">
+                <select id="sortSelect">
                     <option value="newest">Newest First</option>
                     <option value="oldest">Oldest First</option>
                     <option value="highest">Highest Amount</option>
@@ -249,12 +302,19 @@
                 </select>
             </div>
 
-            <div id="transactionsList"></div>
+            <div id="transactionsList" class="transactions-list">
+                <p class="empty-message">No transactions yet. Add your first transaction above.</p>
+            </div>
 
-            <button type="button" id="clearButton" class="clear-button">
-                Clear All Transactions
-            </button>
+            <div class="list-footer">
+                <button id="clearButton" class="danger-button">Clear All Transactions</button>
+            </div>
         </section>
+
+        <footer class="footer">
+            <p>Personal Finance Tracker · Built with HTML, CSS and JavaScript</p>
+        </footer>
+
     </div>
 
     <script src="script.js"></script>
