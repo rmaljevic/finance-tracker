@@ -1,19 +1,11 @@
 
-// Ucitavanje sacuvanih transakcija
+// Ucitavanje sacuvanih podataka
 let transactions = JSON.parse(localStorage.getItem("transactions")) || [];
-
-// Ucitavanje budzeta za svaki mjesec
 let monthlyBudgets = JSON.parse(localStorage.getItem("monthlyBudgets")) || {};
 
-let editingTransaction = null;
+let editingId = null;
 
-
-// Elementi iz HTML-a
-const balanceElement = document.getElementById("balance");
-const totalIncomeElement = document.getElementById("totalIncome");
-const totalExpensesElement = document.getElementById("totalExpenses");
-const transactionCountElement = document.getElementById("transactionCount");
-
+// Uzimanje HTML elemenata
 const transactionForm = document.getElementById("transactionForm");
 const descriptionInput = document.getElementById("description");
 const amountInput = document.getElementById("amount");
@@ -21,141 +13,364 @@ const dateInput = document.getElementById("date");
 const typeInput = document.getElementById("type");
 const categoryInput = document.getElementById("category");
 
-const addButton = document.getElementById("addButton");
-const cancelEditButton = document.getElementById("cancelEditButton");
-const formTitle = document.getElementById("formTitle");
-
 const transactionsList = document.getElementById("transactionsList");
 const searchInput = document.getElementById("searchInput");
 const filterCategory = document.getElementById("filterCategory");
-const sortTransactions = document.getElementById("sortTransactions");
-const clearButton = document.getElementById("clearButton");
+const sortSelect = document.getElementById("sortSelect");
 
-
-// Elementi za Monthly Overview
 const monthPicker = document.getElementById("monthPicker");
-
-const monthlyIncomeElement = document.getElementById("monthlyIncome");
-const monthlyExpensesElement = document.getElementById("monthlyExpenses");
-const monthlyBalanceElement = document.getElementById("monthlyBalance");
-
-const incomeChartValue = document.getElementById("incomeChartValue");
-const expensesChartValue = document.getElementById("expensesChartValue");
-
-const incomeBar = document.getElementById("incomeBar");
-const expensesBar = document.getElementById("expensesBar");
-
-
-// Elementi za Category Breakdown
-const categoryBreakdown = document.getElementById("categoryBreakdown");
-
-
-// Elementi za Monthly Budget
 const budgetForm = document.getElementById("budgetForm");
 const budgetInput = document.getElementById("budgetInput");
 
-const budgetTotalElement = document.getElementById("budgetTotal");
-const budgetSpentElement = document.getElementById("budgetSpent");
-const budgetRemainingElement = document.getElementById("budgetRemaining");
-
-const budgetProgressText = document.getElementById("budgetProgressText");
-const budgetProgressAmount = document.getElementById("budgetProgressAmount");
-const budgetProgressBar = document.getElementById("budgetProgressBar");
-const budgetMessage = document.getElementById("budgetMessage");
+const submitButton = document.getElementById("submitButton");
+const cancelEditButton = document.getElementById("cancelEditButton");
 
 
-// Formatiranje novca
-function formatMoney(amount) {
-    return "€" + amount.toFixed(2);
-}
-
-
-// Postavljanje danasnjeg datuma
-function setCurrentDate() {
-    const today = new Date();
-
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, "0");
-    const day = String(today.getDate()).padStart(2, "0");
-
-    dateInput.value = `${year}-${month}-${day}`;
-}
-
-
-// Postavljanje trenutnog mjeseca
-function setCurrentMonth() {
-    const today = new Date();
-
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, "0");
-
-    monthPicker.value = `${year}-${month}`;
-}
-
-
-// Cuvanje transakcija
+// Sacuvaj transakcije
 function saveTransactions() {
     localStorage.setItem("transactions", JSON.stringify(transactions));
 }
 
-
-// Cuvanje budzeta
+// Sacuvaj budzete
 function saveBudgets() {
     localStorage.setItem("monthlyBudgets", JSON.stringify(monthlyBudgets));
 }
 
+// Formatiranje novca
+function formatMoney(amount) {
+    return new Intl.NumberFormat("en-IE", {
+        style: "currency",
+        currency: "EUR"
+    }).format(amount);
+}
 
-// Resetovanje forme
-function resetForm() {
-    transactionForm.reset();
+// Dobijanje danasnjeg datuma
+function getTodayDate() {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
 
-    editingTransaction = null;
+    return `${year}-${month}-${day}`;
+}
 
-    formTitle.textContent = "Add Transaction";
-    addButton.textContent = "Add Transaction";
+// Dobijanje mjeseca iz datuma
+function getMonth(date) {
+    return date.substring(0, 7);
+}
 
-    cancelEditButton.hidden = true;
+// Formatiranje mjeseca za prikaz
+function formatMonth(month) {
+    const date = new Date(month + "-01T00:00:00");
 
-    setCurrentDate();
+    return date.toLocaleDateString("en-US", {
+        month: "long",
+        year: "numeric"
+    });
 }
 
 
-// Azuriranje ukupnih prihoda, rashoda i balansa
+// GLAVNE STATISTIKE
 function updateSummary() {
+    let income = 0;
+    let expenses = 0;
+
+    transactions.forEach(function(transaction) {
+        if (transaction.type === "income") {
+            income += Number(transaction.amount);
+        } else {
+            expenses += Number(transaction.amount);
+        }
+    });
+
+    const balance = income - expenses;
+
+    document.getElementById("balance").textContent = formatMoney(balance);
+    document.getElementById("totalIncome").textContent = formatMoney(income);
+    document.getElementById("totalExpenses").textContent = formatMoney(expenses);
+    document.getElementById("transactionCount").textContent = transactions.length;
+}
+
+
+// DODATNA STATISTIKA
+function updateDashboardStatistics() {
     let totalIncome = 0;
     let totalExpenses = 0;
+    let expenseCount = 0;
+    let highestExpense = 0;
+    let highestExpenseName = "No expenses yet";
 
-    for (let transaction of transactions) {
+    let monthlyExpenses = {};
+
+    transactions.forEach(function(transaction) {
         const amount = Number(transaction.amount);
 
         if (transaction.type === "income") {
             totalIncome += amount;
         } else {
             totalExpenses += amount;
+            expenseCount++;
+
+            if (amount > highestExpense) {
+                highestExpense = amount;
+                highestExpenseName = transaction.description;
+            }
+
+            const month = getMonth(transaction.date);
+
+            if (!monthlyExpenses[month]) {
+                monthlyExpenses[month] = 0;
+            }
+
+            monthlyExpenses[month] += amount;
         }
+    });
+
+    // Prosjecna potrosnja po mjesecu
+    const months = Object.keys(monthlyExpenses);
+
+    let averageMonthlySpending = 0;
+
+    if (months.length > 0) {
+        averageMonthlySpending = totalExpenses / months.length;
     }
 
-    const balance = totalIncome - totalExpenses;
+    // Prosjecan iznos jednog troska
+    let averageExpense = 0;
 
-    balanceElement.textContent = formatMoney(balance);
-    totalIncomeElement.textContent = formatMoney(totalIncome);
-    totalExpensesElement.textContent = formatMoney(totalExpenses);
+    if (expenseCount > 0) {
+        averageExpense = totalExpenses / expenseCount;
+    }
 
-    transactionCountElement.textContent = transactions.length;
+    // Stopa stednje
+    let savingsRate = 0;
+
+    if (totalIncome > 0) {
+        savingsRate = ((totalIncome - totalExpenses) / totalIncome) * 100;
+    }
+
+    document.getElementById("averageMonthlySpending").textContent =
+        formatMoney(averageMonthlySpending);
+
+    document.getElementById("averageExpense").textContent =
+        formatMoney(averageExpense);
+
+    document.getElementById("savingsRate").textContent =
+        savingsRate.toFixed(1) + "%";
+
+    document.getElementById("highestExpense").textContent =
+        formatMoney(highestExpense);
+
+    document.getElementById("highestExpenseName").textContent =
+        highestExpenseName;
+
+    // Najbolji i najgori mjesec
+    if (months.length === 0) {
+        document.getElementById("bestMonth").textContent = "No data yet";
+        document.getElementById("worstMonth").textContent = "No data yet";
+
+        document.getElementById("bestMonthAmount").textContent = "€0.00 spent";
+        document.getElementById("worstMonthAmount").textContent = "€0.00 spent";
+
+        return;
+    }
+
+    let bestMonth = months[0];
+    let worstMonth = months[0];
+
+    months.forEach(function(month) {
+        if (monthlyExpenses[month] < monthlyExpenses[bestMonth]) {
+            bestMonth = month;
+        }
+
+        if (monthlyExpenses[month] > monthlyExpenses[worstMonth]) {
+            worstMonth = month;
+        }
+    });
+
+    document.getElementById("bestMonth").textContent = formatMonth(bestMonth);
+    document.getElementById("bestMonthAmount").textContent =
+        formatMoney(monthlyExpenses[bestMonth]) + " spent";
+
+    document.getElementById("worstMonth").textContent = formatMonth(worstMonth);
+    document.getElementById("worstMonthAmount").textContent =
+        formatMoney(monthlyExpenses[worstMonth]) + " spent";
 }
 
 
-// Prikaz transakcija
-function renderTransactions() {
-    transactionsList.innerHTML = "";
+// RACUNANJE UKUPNIH VRIJEDNOSTI ZA IZABRANI MJESEC
+function getMonthlyTotals() {
+    const selectedMonth = monthPicker.value;
 
-    const searchText = searchInput.value.toLowerCase();
+    let income = 0;
+    let expenses = 0;
+
+    transactions.forEach(function(transaction) {
+        if (getMonth(transaction.date) === selectedMonth) {
+            if (transaction.type === "income") {
+                income += Number(transaction.amount);
+            } else {
+                expenses += Number(transaction.amount);
+            }
+        }
+    });
+
+    return {
+        income: income,
+        expenses: expenses
+    };
+}
+
+
+// MONTHLY OVERVIEW
+function updateMonthlyOverview() {
+    const totals = getMonthlyTotals();
+
+    const income = totals.income;
+    const expenses = totals.expenses;
+    const balance = income - expenses;
+
+    document.getElementById("monthlyIncome").textContent = formatMoney(income);
+    document.getElementById("monthlyExpenses").textContent = formatMoney(expenses);
+    document.getElementById("monthlyBalance").textContent = formatMoney(balance);
+
+    document.getElementById("incomeBarAmount").textContent = formatMoney(income);
+    document.getElementById("expenseBarAmount").textContent = formatMoney(expenses);
+
+    const highestValue = Math.max(income, expenses, 1);
+
+    document.getElementById("incomeBar").style.width =
+        (income / highestValue * 100) + "%";
+
+    document.getElementById("expenseBar").style.width =
+        (expenses / highestValue * 100) + "%";
+}
+
+
+// CATEGORY BREAKDOWN
+function updateCategoryBreakdown() {
+    const selectedMonth = monthPicker.value;
+    const categoryTotals = {};
+
+    let totalExpenses = 0;
+
+    transactions.forEach(function(transaction) {
+        if (
+            transaction.type === "expense" &&
+            getMonth(transaction.date) === selectedMonth
+        ) {
+            const category = transaction.category;
+            const amount = Number(transaction.amount);
+
+            if (!categoryTotals[category]) {
+                categoryTotals[category] = 0;
+            }
+
+            categoryTotals[category] += amount;
+            totalExpenses += amount;
+        }
+    });
+
+    const categoryBreakdown = document.getElementById("categoryBreakdown");
+    categoryBreakdown.innerHTML = "";
+
+    if (totalExpenses === 0) {
+        categoryBreakdown.innerHTML =
+            '<p class="empty-message">No expenses for this month.</p>';
+        return;
+    }
+
+    const categories = Object.entries(categoryTotals);
+
+    categories.sort(function(a, b) {
+        return b[1] - a[1];
+    });
+
+    categories.forEach(function(item) {
+        const category = item[0];
+        const amount = item[1];
+        const percentage = (amount / totalExpenses) * 100;
+
+        const categoryItem = document.createElement("div");
+        categoryItem.className = "category-item";
+
+        categoryItem.innerHTML = `
+            <div class="category-info">
+                <strong>${category}</strong>
+                <span>${formatMoney(amount)} · ${percentage.toFixed(1)}%</span>
+            </div>
+
+            <div class="category-bar-background">
+                <div class="category-bar" style="width: ${percentage}%"></div>
+            </div>
+        `;
+
+        categoryBreakdown.appendChild(categoryItem);
+    });
+}
+
+
+// MONTHLY BUDGET
+function updateBudget() {
+    const selectedMonth = monthPicker.value;
+    const budget = Number(monthlyBudgets[selectedMonth]) || 0;
+
+    const totals = getMonthlyTotals();
+    const spent = totals.expenses;
+    const remaining = budget - spent;
+
+    document.getElementById("budgetTotal").textContent = formatMoney(budget);
+    document.getElementById("budgetSpent").textContent = formatMoney(spent);
+    document.getElementById("budgetRemaining").textContent = formatMoney(remaining);
+
+    const progressBar = document.getElementById("budgetProgressBar");
+    const progressText = document.getElementById("budgetProgressText");
+    const progressAmount = document.getElementById("budgetProgressAmount");
+    const message = document.getElementById("budgetMessage");
+
+    progressBar.className = "budget-progress-bar";
+    message.className = "budget-message";
+
+    if (budget === 0) {
+        progressBar.style.width = "0%";
+        progressText.textContent = "Set a budget to track your spending";
+        progressAmount.textContent = "0%";
+        message.textContent = "Enter your monthly budget above.";
+        return;
+    }
+
+    const percentage = (spent / budget) * 100;
+    const displayedPercentage = Math.min(percentage, 100);
+
+    progressBar.style.width = displayedPercentage + "%";
+    progressAmount.textContent = percentage.toFixed(1) + "%";
+
+    if (remaining < 0) {
+        progressBar.classList.add("over-budget");
+        message.classList.add("danger");
+        message.textContent =
+            "You are over budget by " + formatMoney(Math.abs(remaining)) + ".";
+    } else if (percentage >= 80) {
+        progressBar.classList.add("warning");
+        message.classList.add("warning");
+        message.textContent = "Careful! You have used most of your budget.";
+    } else {
+        message.classList.add("success");
+        message.textContent = "You are within your monthly budget.";
+    }
+
+    progressText.textContent = "Monthly spending progress";
+}
+
+
+// PRIKAZ TRANSAKCIJA
+function displayTransactions() {
+    const searchValue = searchInput.value.toLowerCase();
     const selectedCategory = filterCategory.value;
-    const selectedSort = sortTransactions.value;
+    const sortValue = sortSelect.value;
 
-    // Filtriranje transakcija
     let filteredTransactions = transactions.filter(function(transaction) {
-        const matchesSearch = transaction.description.toLowerCase().includes(searchText);
+        const matchesSearch = transaction.description.toLowerCase().includes(searchValue);
 
         const matchesCategory =
             selectedCategory === "all" ||
@@ -165,108 +380,89 @@ function renderTransactions() {
     });
 
     // Sortiranje transakcija
-    if (selectedSort === "newest") {
+    if (sortValue === "newest") {
         filteredTransactions.sort(function(a, b) {
             return new Date(b.date) - new Date(a.date);
         });
-    }
-
-    if (selectedSort === "oldest") {
+    } else if (sortValue === "oldest") {
         filteredTransactions.sort(function(a, b) {
             return new Date(a.date) - new Date(b.date);
         });
-    }
-
-    if (selectedSort === "highest") {
+    } else if (sortValue === "highest") {
         filteredTransactions.sort(function(a, b) {
             return Number(b.amount) - Number(a.amount);
         });
-    }
-
-    if (selectedSort === "lowest") {
+    } else if (sortValue === "lowest") {
         filteredTransactions.sort(function(a, b) {
             return Number(a.amount) - Number(b.amount);
         });
     }
 
-    // Ako nema transakcija
+    transactionsList.innerHTML = "";
+
     if (filteredTransactions.length === 0) {
-        const message = document.createElement("p");
-
-        message.className = "empty-message";
-        message.textContent = "No transactions found.";
-
-        transactionsList.appendChild(message);
+        transactionsList.innerHTML =
+            '<p class="empty-message">No transactions found.</p>';
         return;
     }
 
-    // Prikaz svake transakcije
-    for (let transaction of filteredTransactions) {
+    filteredTransactions.forEach(function(transaction) {
         const transactionItem = document.createElement("div");
         transactionItem.className = "transaction-item";
 
-        const transactionInfo = document.createElement("div");
-        transactionInfo.className = "transaction-info";
+        const sign = transaction.type === "income" ? "+" : "-";
+        const amountClass = transaction.type === "income" ? "income-text" : "expense-text";
+        const icon = transaction.type === "income" ? "↗" : "↘";
 
-        const title = document.createElement("h3");
-        title.textContent = transaction.description;
+        transactionItem.innerHTML = `
+            <div class="transaction-left">
+                <div class="transaction-icon">${icon}</div>
 
-        const details = document.createElement("p");
-        details.textContent = transaction.category + " | " + transaction.date;
+                <div class="transaction-details">
+                    <h4>${escapeHTML(transaction.description)}</h4>
+                    <p>${escapeHTML(transaction.category)} · ${transaction.date}</p>
+                </div>
+            </div>
 
-        transactionInfo.appendChild(title);
-        transactionInfo.appendChild(details);
+            <div class="transaction-right">
+                <span class="transaction-amount ${amountClass}">
+                    ${sign}${formatMoney(Number(transaction.amount))}
+                </span>
 
-        const transactionRight = document.createElement("div");
-        transactionRight.className = "transaction-right";
+                <div class="transaction-actions">
+                    <button class="small-button edit-button" data-id="${transaction.id}">
+                        Edit
+                    </button>
 
-        const amount = document.createElement("span");
-        amount.className = "transaction-amount";
-
-        if (transaction.type === "income") {
-            amount.textContent = "+ " + formatMoney(Number(transaction.amount));
-            amount.classList.add("income-text");
-        } else {
-            amount.textContent = "- " + formatMoney(Number(transaction.amount));
-            amount.classList.add("expense-text");
-        }
-
-        const buttons = document.createElement("div");
-        buttons.className = "transaction-buttons";
-
-        // Edit dugme
-        const editButton = document.createElement("button");
-        editButton.textContent = "Edit";
-        editButton.className = "edit-button";
-
-        editButton.addEventListener("click", function() {
-            editTransaction(transaction);
-        });
-
-        // Delete dugme
-        const deleteButton = document.createElement("button");
-        deleteButton.textContent = "Delete";
-        deleteButton.className = "delete-button";
-
-        deleteButton.addEventListener("click", function() {
-            deleteTransaction(transaction);
-        });
-
-        buttons.appendChild(editButton);
-        buttons.appendChild(deleteButton);
-
-        transactionRight.appendChild(amount);
-        transactionRight.appendChild(buttons);
-
-        transactionItem.appendChild(transactionInfo);
-        transactionItem.appendChild(transactionRight);
+                    <button class="small-button delete-button" data-id="${transaction.id}">
+                        Delete
+                    </button>
+                </div>
+            </div>
+        `;
 
         transactionsList.appendChild(transactionItem);
-    }
+    });
 }
 
 
-// Dodavanje ili izmjena transakcije
+// ZASTITA TEKSTA KOJI KORISNIK UNOSI
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, function(character) {
+        const characters = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        };
+
+        return characters[character];
+    });
+}
+
+
+// DODAVANJE I IZMJENA TRANSAKCIJA
 transactionForm.addEventListener("submit", function(event) {
     event.preventDefault();
 
@@ -276,21 +472,32 @@ transactionForm.addEventListener("submit", function(event) {
     const type = typeInput.value;
     const category = categoryInput.value;
 
-    if (description === "" || amount <= 0 || date === "") {
+    if (!description || amount <= 0 || !date) {
+        alert("Please enter valid transaction details.");
         return;
     }
 
-    if (editingTransaction !== null) {
-        // Izmjena postojece transakcije
-        editingTransaction.description = description;
-        editingTransaction.amount = amount;
-        editingTransaction.date = date;
-        editingTransaction.type = type;
-        editingTransaction.category = category;
+    if (editingId !== null) {
+        const transaction = transactions.find(function(item) {
+            return item.id === editingId;
+        });
+
+        if (transaction) {
+            transaction.description = description;
+            transaction.amount = amount;
+            transaction.date = date;
+            transaction.type = type;
+            transaction.category = category;
+        }
+
+        editingId = null;
+        submitButton.textContent = "Add Transaction";
+        document.getElementById("formTitle").textContent = "Add Transaction";
+        cancelEditButton.classList.add("hidden");
 
     } else {
-        // Dodavanje nove transakcije
         const newTransaction = {
+            id: Date.now(),
             description: description,
             amount: amount,
             date: date,
@@ -302,14 +509,42 @@ transactionForm.addEventListener("submit", function(event) {
     }
 
     saveTransactions();
-    resetForm();
+    transactionForm.reset();
+    dateInput.value = getTodayDate();
+
     updateAll();
 });
 
 
-// Priprema transakcije za izmjenu
-function editTransaction(transaction) {
-    editingTransaction = transaction;
+// KLIK NA EDIT I DELETE
+transactionsList.addEventListener("click", function(event) {
+    const id = Number(event.target.dataset.id);
+
+    if (!id) {
+        return;
+    }
+
+    if (event.target.classList.contains("edit-button")) {
+        editTransaction(id);
+    }
+
+    if (event.target.classList.contains("delete-button")) {
+        deleteTransaction(id);
+    }
+});
+
+
+// EDIT TRANSAKCIJE
+function editTransaction(id) {
+    const transaction = transactions.find(function(item) {
+        return item.id === id;
+    });
+
+    if (!transaction) {
+        return;
+    }
+
+    editingId = id;
 
     descriptionInput.value = transaction.description;
     amountInput.value = transaction.amount;
@@ -317,38 +552,41 @@ function editTransaction(transaction) {
     typeInput.value = transaction.type;
     categoryInput.value = transaction.category;
 
-    formTitle.textContent = "Edit Transaction";
-    addButton.textContent = "Save Changes";
+    submitButton.textContent = "Save Changes";
+    document.getElementById("formTitle").textContent = "Edit Transaction";
+    cancelEditButton.classList.remove("hidden");
 
-    cancelEditButton.hidden = false;
-
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
+    transactionForm.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
     });
 }
 
 
-// Otkazivanje izmjene
+// OTKAZIVANJE EDITOVANJA
 cancelEditButton.addEventListener("click", function() {
-    resetForm();
+    editingId = null;
+
+    transactionForm.reset();
+    dateInput.value = getTodayDate();
+
+    submitButton.textContent = "Add Transaction";
+    document.getElementById("formTitle").textContent = "Add Transaction";
+
+    cancelEditButton.classList.add("hidden");
 });
 
 
-// Brisanje pojedinacne transakcije
-function deleteTransaction(transaction) {
+// BRISANJE TRANSAKCIJE
+function deleteTransaction(id) {
     const confirmed = confirm("Are you sure you want to delete this transaction?");
 
     if (!confirmed) {
         return;
     }
 
-    if (editingTransaction === transaction) {
-        resetForm();
-    }
-
-    transactions = transactions.filter(function(item) {
-        return item !== transaction;
+    transactions = transactions.filter(function(transaction) {
+        return transaction.id !== id;
     });
 
     saveTransactions();
@@ -356,9 +594,10 @@ function deleteTransaction(transaction) {
 }
 
 
-// Brisanje svih transakcija
-clearButton.addEventListener("click", function() {
+// BRISANJE SVIH TRANSAKCIJA
+document.getElementById("clearButton").addEventListener("click", function() {
     if (transactions.length === 0) {
+        alert("There are no transactions to delete.");
         return;
     }
 
@@ -369,289 +608,117 @@ clearButton.addEventListener("click", function() {
     }
 
     transactions = [];
+    editingId = null;
 
-    resetForm();
     saveTransactions();
+
+    transactionForm.reset();
+    dateInput.value = getTodayDate();
+
+    submitButton.textContent = "Add Transaction";
+    document.getElementById("formTitle").textContent = "Add Transaction";
+    cancelEditButton.classList.add("hidden");
+
     updateAll();
 });
 
 
-// Pretraga, filter i sortiranje
-searchInput.addEventListener("input", renderTransactions);
-filterCategory.addEventListener("change", renderTransactions);
-sortTransactions.addEventListener("change", renderTransactions);
+// PRETRAGA, FILTER I SORTIRANJE
+searchInput.addEventListener("input", displayTransactions);
+filterCategory.addEventListener("change", displayTransactions);
+sortSelect.addEventListener("change", displayTransactions);
 
 
-// Racunanje mjesecnih prihoda i rashoda
-function getMonthlyTotals() {
-    const selectedMonth = monthPicker.value;
+// PROMJENA MJESECA
+monthPicker.addEventListener("change", updateAll);
 
-    let monthlyIncome = 0;
-    let monthlyExpenses = 0;
 
-    for (let transaction of transactions) {
-        if (transaction.date.startsWith(selectedMonth)) {
-            if (transaction.type === "income") {
-                monthlyIncome += Number(transaction.amount);
-            } else {
-                monthlyExpenses += Number(transaction.amount);
-            }
-        }
-    }
-
-    return {
-        income: monthlyIncome,
-        expenses: monthlyExpenses
-    };
-}
-
-
-// Monthly Overview
-function updateMonthlyOverview() {
-    const totals = getMonthlyTotals();
-
-    const monthlyIncome = totals.income;
-    const monthlyExpenses = totals.expenses;
-    const monthlyBalance = monthlyIncome - monthlyExpenses;
-
-    monthlyIncomeElement.textContent = formatMoney(monthlyIncome);
-    monthlyExpensesElement.textContent = formatMoney(monthlyExpenses);
-    monthlyBalanceElement.textContent = formatMoney(monthlyBalance);
-
-    incomeChartValue.textContent = formatMoney(monthlyIncome);
-    expensesChartValue.textContent = formatMoney(monthlyExpenses);
-
-    // Odredjivanje sirine grafikona
-    const maxAmount = Math.max(monthlyIncome, monthlyExpenses);
-
-    if (maxAmount === 0) {
-        incomeBar.style.width = "0%";
-        expensesBar.style.width = "0%";
-    } else {
-        incomeBar.style.width = (monthlyIncome / maxAmount * 100) + "%";
-        expensesBar.style.width = (monthlyExpenses / maxAmount * 100) + "%";
-    }
-}
-
-
-// Category Breakdown
-function updateCategoryBreakdown() {
-    const selectedMonth = monthPicker.value;
-
-    let categoryTotals = {};
-    let totalExpenses = 0;
-
-    // Prolazimo kroz sve transakcije
-    for (let transaction of transactions) {
-        if (
-            transaction.date.startsWith(selectedMonth) &&
-            transaction.type === "expense"
-        ) {
-            const category = transaction.category;
-            const amount = Number(transaction.amount);
-
-            if (categoryTotals[category] === undefined) {
-                categoryTotals[category] = 0;
-            }
-
-            categoryTotals[category] += amount;
-            totalExpenses += amount;
-        }
-    }
-
-    categoryBreakdown.innerHTML = "";
-
-    // Ako nema rashoda
-    if (totalExpenses === 0) {
-        const message = document.createElement("p");
-
-        message.className = "empty-message";
-        message.textContent = "No expenses for this month yet.";
-
-        categoryBreakdown.appendChild(message);
-        return;
-    }
-
-    // Sortiranje kategorija od najvece potrosnje
-    let categories = Object.entries(categoryTotals);
-
-    categories.sort(function(a, b) {
-        return b[1] - a[1];
-    });
-
-    // Prikaz kategorija
-    for (let category of categories) {
-        const categoryName = category[0];
-        const categoryAmount = category[1];
-
-        const percentage = (categoryAmount / totalExpenses) * 100;
-
-        const categoryItem = document.createElement("div");
-        categoryItem.className = "category-item";
-
-        const categoryInfo = document.createElement("div");
-        categoryInfo.className = "category-info";
-
-        const categoryLeft = document.createElement("div");
-
-        const name = document.createElement("p");
-        name.className = "category-name";
-        name.textContent = categoryName;
-
-        const percentageText = document.createElement("p");
-        percentageText.className = "category-percentage";
-        percentageText.textContent = percentage.toFixed(1) + "% of expenses";
-
-        const amount = document.createElement("p");
-        amount.className = "category-amount";
-        amount.textContent = formatMoney(categoryAmount);
-
-        categoryLeft.appendChild(name);
-        categoryLeft.appendChild(percentageText);
-
-        categoryInfo.appendChild(categoryLeft);
-        categoryInfo.appendChild(amount);
-
-        const barBackground = document.createElement("div");
-        barBackground.className = "category-bar-background";
-
-        const bar = document.createElement("div");
-        bar.className = "category-bar";
-        bar.style.width = percentage + "%";
-
-        barBackground.appendChild(bar);
-
-        categoryItem.appendChild(categoryInfo);
-        categoryItem.appendChild(barBackground);
-
-        categoryBreakdown.appendChild(categoryItem);
-    }
-}
-
-
-// Monthly Budget
-function updateBudget() {
-    const selectedMonth = monthPicker.value;
-
-    // Uzimamo budzet za izabrani mjesec
-    const budget = Number(monthlyBudgets[selectedMonth]) || 0;
-
-    // Uzimamo ukupne rashode za taj mjesec
-    const totals = getMonthlyTotals();
-    const spent = totals.expenses;
-
-    const remaining = budget - spent;
-
-    budgetTotalElement.textContent = formatMoney(budget);
-    budgetSpentElement.textContent = formatMoney(spent);
-
-    budgetProgressBar.classList.remove("warning", "over-budget");
-    budgetMessage.className = "budget-message";
-
-    // Ako budzet nije postavljen
-    if (budget === 0) {
-        budgetRemainingElement.textContent = formatMoney(0);
-
-        budgetProgressText.textContent = "0% used";
-        budgetProgressAmount.textContent = formatMoney(spent) + " / €0.00";
-
-        budgetProgressBar.style.width = "0%";
-
-        budgetMessage.textContent =
-            "Set a monthly budget to start tracking your spending.";
-
-        return;
-    }
-
-    // Racunanje procenta potrosenog budzeta
-    const percentage = (spent / budget) * 100;
-
-    // Progress bar ne moze biti siri od 100%
-    const progressWidth = Math.min(percentage, 100);
-
-    budgetProgressBar.style.width = progressWidth + "%";
-
-    budgetProgressText.textContent = percentage.toFixed(1) + "% used";
-
-    budgetProgressAmount.textContent =
-        formatMoney(spent) + " / " + formatMoney(budget);
-
-    // Ako je budzet prekoracen
-    if (remaining < 0) {
-        budgetRemainingElement.textContent =
-            "-" + formatMoney(Math.abs(remaining));
-
-        budgetProgressBar.classList.add("over-budget");
-
-        budgetMessage.classList.add("danger");
-
-        budgetMessage.textContent =
-            "Warning! You have exceeded your monthly budget by " +
-            formatMoney(Math.abs(remaining)) + ".";
-
-    } else if (percentage >= 80) {
-        // Upozorenje kada je potroseno 80% ili vise
-        budgetRemainingElement.textContent = formatMoney(remaining);
-
-        budgetProgressBar.classList.add("warning");
-
-        budgetMessage.classList.add("warning");
-
-        budgetMessage.textContent =
-            "Careful! You have used " + percentage.toFixed(1) +
-            "% of your budget.";
-
-    } else {
-        // Sve je u redu
-        budgetRemainingElement.textContent = formatMoney(remaining);
-
-        budgetMessage.classList.add("success");
-
-        budgetMessage.textContent =
-            "You are within your monthly budget. Keep it up!";
-    }
-}
-
-
-// Postavljanje i cuvanje budzeta
+// POSTAVLJANJE BUDZETA
 budgetForm.addEventListener("submit", function(event) {
     event.preventDefault();
 
     const budget = Number(budgetInput.value);
     const selectedMonth = monthPicker.value;
 
-    if (budget <= 0 || selectedMonth === "") {
+    if (budget <= 0 || !selectedMonth) {
+        alert("Please enter a valid budget.");
         return;
     }
 
-    // Budzet se cuva pod izabranim mjesecom
     monthlyBudgets[selectedMonth] = budget;
 
     saveBudgets();
-
     budgetInput.value = "";
 
     updateBudget();
 });
 
 
-// Azuriranje svih djelova aplikacije
-function updateAll() {
-    updateSummary();
-    updateMonthlyOverview();
-    updateCategoryBreakdown();
-    updateBudget();
-    renderTransactions();
-}
+// CSV EXPORT
+document.getElementById("exportButton").addEventListener("click", function() {
+    if (transactions.length === 0) {
+        alert("There are no transactions to export.");
+        return;
+    }
 
+    let csvContent = "Description,Amount,Date,Type,Category\n";
 
-// Promjena mjeseca
-monthPicker.addEventListener("change", function() {
-    updateAll();
+    transactions.forEach(function(transaction) {
+        const row = [
+            transaction.description,
+            Number(transaction.amount).toFixed(2),
+            transaction.date,
+            transaction.type,
+            transaction.category
+        ];
+
+        // Navodnici cuvaju tekst koji sadrzi zarez ili novi red
+        const formattedRow = row.map(function(value) {
+            return '"' + String(value).replace(/"/g, '""') + '"';
+        });
+
+        csvContent += formattedRow.join(",") + "\n";
+    });
+
+    const file = new Blob(["\uFEFF" + csvContent], {
+        type: "text/csv;charset=utf-8;"
+    });
+
+    const downloadLink = document.createElement("a");
+    const fileURL = URL.createObjectURL(file);
+
+    downloadLink.href = fileURL;
+    downloadLink.download = "finance-transactions.csv";
+
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+
+    document.body.removeChild(downloadLink);
+    URL.revokeObjectURL(fileURL);
 });
 
 
-// Pokretanje aplikacije
-setCurrentDate();
-setCurrentMonth();
+// OSVJEZAVANJE SVIH DIJELOVA
+function updateAll() {
+    updateSummary();
+    updateDashboardStatistics();
+    updateMonthlyOverview();
+    updateCategoryBreakdown();
+    updateBudget();
+    displayTransactions();
+}
+
+
+// POCETNO POKRETANJE APLIKACIJE
+document.getElementById("todayDate").textContent =
+    new Date().toLocaleDateString("en-US", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+    });
+
+dateInput.value = getTodayDate();
+monthPicker.value = getTodayDate().substring(0, 7);
+
 updateAll();
